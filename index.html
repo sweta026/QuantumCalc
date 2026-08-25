@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantumCalc - Next-Gen Scientific & Standard Calculator</title>
+    <meta name="description" content="A feature-rich, visually stunning web calculator with Scientific mode, Unit Converter, Sound effects, Themes, and History tape.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+    <div class="app-background">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="main-wrapper">
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i data-lucide="calculator"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>QuantumCalc</h1>
+                    <span class="badge">PRO</span>
+                </div>
+            </div>
+
+            <div class="segmented-control" id="modeSelector">
+                <button class="segment-btn active" data-mode="standard">
+                    <i data-lucide="layout-grid"></i> <span>Standard</span>
+                </button>
+                <button class="segment-btn" data-mode="scientific">
+                    <i data-lucide="binary"></i> <span>Scientific</span>
+                </button>
+                <button class="segment-btn" data-mode="converter">
+                    <i data-lucide="arrow-left-right"></i> <span>Converter</span>
+                </button>
+            </div>
+
+            <div class="quick-tools">
+                <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound Feedback">
+                    <i data-lucide="volume-2"></i>
+                </button>
+                <div class="theme-dropdown-wrapper">
+                    <button class="icon-btn" id="themeBtn" aria-label="Change Theme">
+                        <i data-lucide="palette"></i>
+                    </button>
+                    <div class="theme-menu" id="themeMenu">
+                        <button class="theme-option active" data-theme-val="dark">
+                            <span class="color-dot dark-dot"></span> Midnight Glass
+                        </button>
+                        <button class="theme-option" data-theme-val="cyberpunk">
+                            <span class="color-dot cyberpunk-dot"></span> Cyber Neon
+                        </button>
+                        <button class="theme-option" data-theme-val="sunset">
+                            <span class="color-dot sunset-dot"></span> Sunset Glow
+                        </button>
+                        <button class="theme-option" data-theme-val="light">
+                            <span class="color-dot light-dot"></span> Clean Snow
+                        </button>
+                    </div>
+                </div>
+                <button class="icon-btn" id="historyToggleBtn" title="Toggle History Panel">
+                    <i data-lucide="history"></i>
+                    <span class="badge-dot" id="historyBadge"></span>
+                </button>
+                <button class="icon-btn" id="shortcutsBtn" title="Keyboard Shortcuts">
+                    <i data-lucide="keyboard"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="calculator-container" id="calculatorApp">
+            <!-- Left Main Calc Panel -->
+            <div class="calc-main-card">
+                <!-- Display Section -->
+                <div class="calc-display">
+                    <div class="display-status-bar">
+                        <div class="status-tags">
+                            <span class="status-tag" id="angleUnitTag">DEG</span>
+                            <span class="status-tag hidden" id="memoryTag">M</span>
+                            <span class="status-tag hidden" id="modeTag">STD</span>
+                        </div>
+                        <button class="copy-display-btn" id="copyResultBtn" title="Copy Result">
+                            <i data-lucide="copy"></i>
+                            <span class="tooltip-text" id="copyTooltip">Copied!</span>
+                        </button>
+                    </div>
+
+                    <div class="display-expression-container">
+                        <div class="display-expression" id="expressionDisplay" placeholder="0"></div>
+                    </div>
+
+                    <div class="display-main-container">
+                        <div class="display-main" id="mainDisplay">0</div>
+                    </div>
+
+                    <div class="display-preview-container">
+                        <span class="preview-equals">=</span>
+                        <span class="display-preview" id="livePreview">0</span>
+                    </div>
+                </div>
+
+                <!-- Memory Toolbar -->
+                <div class="memory-bar">
+                    <button class="mem-btn" data-action="mc" title="Memory Clear">MC</button>
+                    <button class="mem-btn" data-action="mr" title="Memory Recall">MR</button>
+                    <button class="mem-btn" data-action="m-plus" title="Memory Add">M+</button>
+                    <button class="mem-btn" data-action="m-minus" title="Memory Subtract">M-</button>
+                    <button class="mem-btn" data-action="ms" title="Memory Store">MS</button>
+                </div>
+
+                <!-- Standard & Scientific Calculator Keypad Views -->
+                <div class="keypad-view" id="keypadView">
+                    <!-- Scientific Extra Functions Panel (Collapsible/Toggled via mode) -->
+                    <div class="scientific-keypad hidden" id="scientificPanel">
+                        <button class="key-btn sci-btn" data-action="angle-toggle" id="degRadBtn">DEG</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="sin(">sin</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="cos(">cos</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="tan(">tan</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="asin(">asin</button>
+                        
+                        <button class="key-btn sci-btn" data-action="func" data-val="factorial">x!</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="log(">log</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="ln(">ln</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="sqrt(">√</button>
+                        <button class="key-btn sci-btn" data-action="operator" data-val="^">xⁿ</button>
+                        
+                        <button class="key-btn sci-btn" data-action="constant" data-val="π">π</button>
+                        <button class="key-btn sci-btn" data-action="constant" data-val="e">e</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="cbrt(">∛</button>
+                        <button class="key-btn sci-btn" data-action="func" data-val="abs(">|x|</button>
+                        <button class="key-btn sci-btn" data-action="operator" data-val="%">%</button>
+                    </div>
+
+                    <!-- Core Keypad -->
+                    <div class="core-keypad">
+                        <button class="key-btn action-btn clear-btn" data-action="clear-all">AC</button>
+                        <button class="key-btn action-btn" data-action="clear-entry">CE</button>
+                        <button class="key-btn action-btn" data-action="backspace" title="Backspace">
+                            <i data-lucide="backspace"></i>
+                        </button>
+                        <button class="key-btn operator-btn" data-action="operator" data-val="÷">÷</button>
+
+                        <button class="key-btn sci-quick-btn" data-action="func" data-val="(">(</button>
+                        <button class="key-btn sci-quick-btn" data-action="func" data-val=")">)</button>
+                        <button class="key-btn sci-quick-btn" data-action="operator" data-val="^">x²</button>
+                        <button class="key-btn operator-btn" data-action="operator" data-val="×">×</button>
+
+                        <button class="key-btn num-btn" data-val="7">7</button>
+                        <button class="key-btn num-btn" data-val="8">8</button>
+                        <button class="key-btn num-btn" data-val="9">9</button>
+                        <button class="key-btn operator-btn" data-action="operator" data-val="-">−</button>
+
+                        <button class="key-btn num-btn" data-val="4">4</button>
+                        <button class="key-btn num-btn" data-val="5">5</button>
+                        <button class="key-btn num-btn" data-val="6">6</button>
+                        <button class="key-btn operator-btn" data-action="operator" data-val="+">+</button>
+
+                        <button class="key-btn num-btn" data-val="1">1</button>
+                        <button class="key-btn num-btn" data-val="2">2</button>
+                        <button class="key-btn num-btn" data-val="3">3</button>
+                        <button class="key-btn equals-btn span-2-row" data-action="equals">=</button>
+
+                        <button class="key-btn num-btn span-2-col" data-val="0">0</button>
+                        <button class="key-btn num-btn" data-val=".">.</button>
+                        <button class="key-btn num-btn" data-action="negate">±</button>
+                    </div>
+                </div>
+
+                <!-- Converter View (Hidden by default) -->
+                <div class="converter-view hidden" id="converterView">
+                    <div class="converter-header">
+                        <select id="converterCategory" class="converter-select-category">
+                            <option value="length">📏 Length</option>
+                            <option value="weight">⚖️ Weight / Mass</option>
+                            <option value="temperature">🌡️ Temperature</option>
+                            <option value="area">📐 Area</option>
+                            <option value="speed">⚡ Speed</option>
+                            <option value="tip">💸 Tip & Bill Splitter</option>
+                        </select>
+                    </div>
+
+                    <!-- Unit Converter Inputs -->
+                    <div class="converter-body" id="unitConverterBody">
+                        <div class="converter-card">
+                            <label>From</label>
+                            <input type="number" class="converter-input" id="convertFromVal" value="1" placeholder="0">
+                            <select class="converter-unit-select" id="convertFromUnit"></select>
+                        </div>
+                        <div class="converter-swap-container">
+                            <button class="icon-btn swap-btn" id="swapUnitsBtn" title="Swap Units">
+                                <i data-lucide="arrow-up-down"></i>
+                            </button>
+                        </div>
+                        <div class="converter-card">
+                            <label>To</label>
+                            <input type="text" class="converter-input readonly-input" id="convertToVal" readonly value="0">
+                            <select class="converter-unit-select" id="convertToUnit"></select>
+                        </div>
+                    </div>
+
+                    <!-- Tip Calculator Custom View (shown when category = tip) -->
+                    <div class="tip-calculator-body hidden" id="tipCalculatorBody">
+                        <div class="converter-card">
+                            <label>Bill Amount ($)</label>
+                            <input type="number" class="converter-input" id="tipBillAmount" value="50.00">
+                        </div>
+                        <div class="converter-card">
+                            <label>Tip Percentage (%)</label>
+                            <div class="tip-options">
+                                <button class="tip-preset-btn" data-tip="10">10%</button>
+                                <button class="tip-preset-btn active" data-tip="15">15%</button>
+                                <button class="tip-preset-btn" data-tip="18">18%</button>
+                                <button class="tip-preset-btn" data-tip="20">20%</button>
+                            </div>
+                            <input type="number" class="converter-input" id="tipCustomPercent" value="15">
+                        </div>
+                        <div class="converter-card">
+                            <label>Number of People</label>
+                            <input type="number" class="converter-input" id="tipPeople" value="2" min="1">
+                        </div>
+                        <div class="tip-summary-card">
+                            <div class="summary-row">
+                                <span>Tip Amount:</span>
+                                <strong id="tipAmountResult">$7.50</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Total Bill:</span>
+                                <strong id="tipTotalResult">$57.50</strong>
+                            </div>
+                            <div class="summary-row highlight-row">
+                                <span>Per Person:</span>
+                                <strong id="tipPerPersonResult">$28.75</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right History Drawer / Side Panel -->
+            <aside class="history-panel" id="historyPanel">
+                <div class="history-header">
+                    <div class="history-title">
+                        <i data-lucide="history"></i>
+                        <h3>History Tape</h3>
+                    </div>
+                    <button class="clear-history-btn" id="clearHistoryBtn" title="Clear History">
+                        <i data-lucide="trash-2"></i> Clear
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">
+                        <i data-lucide="clock"></i>
+                        <p>No history yet</p>
+                        <span>Calculations will appear here</span>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal-overlay hidden" id="shortcutsModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i data-lucide="keyboard"></i> Keyboard Shortcuts</h3>
+                <button class="close-modal-btn" id="closeModalBtn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcut-item">
+                    <kbd>0</kbd> - <kbd>9</kbd>
+                    <span>Number inputs</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>
+                    <span>Basic operations (+ − × ÷)</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>Enter</kbd> or <kbd>=</kbd>
+                    <span>Calculate result</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>Backspace</kbd>
+                    <span>Delete last character</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>Escape</kbd>
+                    <span>Clear display (AC)</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>^</kbd>
+                    <span>Exponent / Power</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>(</kbd> <kbd>)</kbd>
+                    <span>Parentheses</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>s</kbd>, <kbd>c</kbd>, <kbd>t</kbd>
+                    <span>sin, cos, tan functions</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>l</kbd>
+                    <span>log / ln</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>p</kbd>
+                    <span>Pi constant (π)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
